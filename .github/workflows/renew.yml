@@ -25,11 +25,19 @@ jobs:
           python-version: '3.12'
 
       - name: ⚙️ 设置 sing-box 代理（NODE_LINK，可选）
-        continue-on-error: true
         env:
           NODE_LINK: ${{ secrets.NODE_LINK }}
         run: |
           bash <(wget -qO- https://main.ssss.nyc.mn/setup_proxy.sh)
+
+      - name: 🛑 检查代理状态（配置了 NODE_LINK 但代理失败则停止）
+        env:
+          NODE_LINK: ${{ secrets.NODE_LINK }}
+        run: |
+          if [ -n "$NODE_LINK" ] && [ "$IS_PROXY" != "true" ]; then
+            echo "❌ NODE_LINK 已配置但代理未启动，停止执行"
+            exit 1
+          fi
 
       - name: 🛠️ 安装系统依赖
         run: |
